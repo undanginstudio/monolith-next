@@ -68,7 +68,6 @@ const ROLE_PERMISSIONS: Readonly<Record<UserRole, ReadonlySet<Permission>>> = {
 
   finance: new Set<Permission>([
     PERMISSIONS.MANAGE_ORDERS,
-    PERMISSIONS.VERIFY_PAYMENTS,
     PERMISSIONS.VIEW_ANALYTICS,
   ]),
 } as const;

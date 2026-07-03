@@ -17,6 +17,7 @@ import {
   invitations,
   invitationEvents,
   invitationGalleries,
+  invitationDetails,
 } from "@/server/schema/invitations";
 import { eq } from "drizzle-orm";
 import { assertPermission, PERMISSIONS } from "@/features/auth/rbac";
@@ -174,7 +175,7 @@ export async function saveWizardDataAction(
     };
   }
 
-  const { title, musicUrl, events, galleries } = parsed.data;
+  const { title, musicUrl, events, galleries, details } = parsed.data;
 
   // ── 4. Business rule: invitation must exist ───────────────────────────────
   const invitation = await findInvitationById(invitationId);
@@ -226,6 +227,31 @@ export async function saveWizardDataAction(
           }))
         );
       }
+
+      // 5d. Upsert Invitation Details
+      await tx
+        .delete(invitationDetails)
+        .where(eq(invitationDetails.invitationId, invitationId));
+
+      await tx.insert(invitationDetails).values({
+        invitationId,
+        groomName: details.groomName || null,
+        groomNickname: details.groomNickname || null,
+        groomFather: details.groomFather || null,
+        groomMother: details.groomMother || null,
+        groomInstagram: details.groomInstagram || null,
+        brideName: details.brideName || null,
+        brideNickname: details.brideNickname || null,
+        brideFather: details.brideFather || null,
+        brideMother: details.brideMother || null,
+        brideInstagram: details.brideInstagram || null,
+        hostName: details.hostName || null,
+        childName: details.childName || null,
+        bankName: details.bankName || null,
+        bankAccountNumber: details.bankAccountNumber || null,
+        bankAccountHolder: details.bankAccountHolder || null,
+        paymentMethodsJson: JSON.stringify(details.paymentMethods || []),
+      });
 
       return {
         invitationId,

@@ -43,8 +43,10 @@ import {
   IconBrandWhatsapp,
   IconTemplate,
   IconChartBar,
+  IconShieldLock,
+  IconCreditCard,
 } from "@tabler/icons-react";
-import { logout } from "@/features/auth/actions/auth.actions";
+import { logout, getCurrentUser } from "@/features/auth/actions/auth.actions";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
 // ---------------------------------------------------------------------------
@@ -68,18 +70,28 @@ const NAV_ITEMS = [
     href: "/dashboard/invitations",
     icon: IconWand,
     activeIcon: IconWand,
+    roles: ["superadmin", "admin"],
   },
   {
     label: "Guest & WA Blast",
     href: "/dashboard/guests",
     icon: IconBrandWhatsapp,
     activeIcon: IconBrandWhatsapp,
+    roles: ["superadmin", "admin"],
   },
   {
     label: "Template Catalog",
     href: "/dashboard/templates",
     icon: IconTemplate,
     activeIcon: IconTemplate,
+    roles: ["superadmin", "admin"],
+  },
+  {
+    label: "Log Pembayaran",
+    href: "/dashboard/payments",
+    icon: IconCreditCard,
+    activeIcon: IconCreditCard,
+    roles: ["superadmin", "admin"],
   },
   {
     label: "RSVP & Analytics",
@@ -105,8 +117,15 @@ export default function AdminLayout({
 
   // Local date display (hydration safe)
   const [currentDate, setCurrentDate] = useState<string>("");
+  const [user, setUser] = useState<{ name: string; role: string } | null>(null);
 
   useEffect(() => {
+    getCurrentUser().then((res) => {
+      if (res) {
+        setUser({ name: res.name, role: res.role });
+      }
+    });
+
     setCurrentDate(
       new Intl.DateTimeFormat("id-ID", {
         day: "2-digit",
@@ -115,6 +134,18 @@ export default function AdminLayout({
       }).format(new Date()),
     );
   }, []);
+
+  const getHeaderTitle = () => {
+    if (pathname === "/dashboard") return "Dashboard";
+    if (pathname.startsWith("/dashboard/system-management")) return "Manajemen Sistem";
+    if (pathname.startsWith("/dashboard/invitations/build/")) return "Wizard Builder";
+    if (pathname.startsWith("/dashboard/invitations")) return "Daftar Undangan";
+    if (pathname.startsWith("/dashboard/orders")) return "Daftar Order";
+    if (pathname.startsWith("/dashboard/templates")) return "Katalog Template";
+    if (pathname.startsWith("/dashboard/guests")) return "Guest & WA Blast";
+    if (pathname.startsWith("/dashboard/payments")) return "Log Pembayaran";
+    return "Dashboard";
+  };
 
   // Helper to determine active state
   const isActive = (href: string) => {
@@ -187,24 +218,37 @@ export default function AdminLayout({
               </Text>
             </Group>
 
-            <ActionIcon
-              variant="subtle"
-              color="gray"
-              onClick={() => setIsCollapsed(!isCollapsed)}
-              title={isCollapsed ? "Unpin sidebar" : "Pin sidebar"}
-              style={{
-                opacity: isExpanded ? 1 : 0,
-                transform: isExpanded ? "scale(1)" : "scale(0.8)",
-                pointerEvents: isExpanded ? "auto" : "none",
-                transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
-              }}
-            >
-              {isCollapsed ? (
-                <IconChevronRight size={18} />
-              ) : (
-                <IconChevronLeft size={18} />
-              )}
-            </ActionIcon>
+            {/* Desktop Pin Toggle */}
+            <Box visibleFrom="sm">
+              <ActionIcon
+                variant="subtle"
+                color="gray"
+                onClick={() => setIsCollapsed(!isCollapsed)}
+                title={isCollapsed ? "Unpin sidebar" : "Pin sidebar"}
+                style={{
+                  opacity: isExpanded ? 1 : 0,
+                  transform: isExpanded ? "scale(1)" : "scale(0.8)",
+                  pointerEvents: isExpanded ? "auto" : "none",
+                  transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
+                }}
+              >
+                {isCollapsed ? (
+                  <IconChevronRight size={18} />
+                ) : (
+                  <IconChevronLeft size={18} />
+                )}
+              </ActionIcon>
+            </Box>
+
+            {/* Mobile Close Button */}
+            <Box hiddenFrom="sm">
+              <Burger
+                opened={mobileOpened}
+                onClick={toggleMobile}
+                size="sm"
+                color="#64748B"
+              />
+            </Box>
           </Flex>
 
           {/* Search Input */}
@@ -287,7 +331,7 @@ export default function AdminLayout({
           </Text>
 
           <div className="space-y-1 mb-6">
-            {NAV_ITEMS.map((item) => {
+            {NAV_ITEMS.filter((item) => !item.roles || (user && item.roles.includes(user.role))).map((item) => {
               const active = isActive(item.href);
               const Icon = active ? item.activeIcon : item.icon;
 
@@ -322,6 +366,50 @@ export default function AdminLayout({
               );
             })}
           </div>
+
+          {/* SUPER ADMIN EXCLUSIVE SECTION */}
+          {user?.role === "superadmin" && (
+            <>
+              <Text
+                size="xs"
+                fw={700}
+                c="var(--color-secondary)"
+                mb="sm"
+                px={4}
+                style={{ letterSpacing: 0.5, ...textStyle, marginLeft: 0 }}
+              >
+                SYSTEM
+              </Text>
+              <div className="space-y-1 mb-6">
+                <Link
+                  href="/dashboard/system-management"
+                  className="no-underline block"
+                  onClick={() => {
+                    if (mobileOpened) toggleMobile();
+                  }}
+                  title={!isExpanded ? "Manajemen Sistem" : undefined}
+                >
+                  <div
+                    className={`flex items-center px-4 py-2.5 rounded-xl transition-all duration-200 ${
+                      isActive("/dashboard/system-management")
+                        ? "bg-app text-primary font-semibold"
+                        : "text-secondary hover:bg-app hover:text-primary font-medium"
+                    }`}
+                  >
+                    <IconShieldLock
+                      size={20}
+                      stroke={isActive("/dashboard/system-management") ? 2.5 : 2}
+                      className={isActive("/dashboard/system-management") ? "text-primary" : "text-secondary"}
+                      style={{ flexShrink: 0 }}
+                    />
+                    <Text size="sm" style={textStyle}>
+                      Manajemen Sistem
+                    </Text>
+                  </div>
+                </Link>
+              </div>
+            </>
+          )}
         </Box>
       </AppShell.Navbar>
 
@@ -335,9 +423,10 @@ export default function AdminLayout({
           h="100%"
           justify="space-between"
           align="center"
-          className="bg-surface rounded-2xl px-6 border border-border shadow-sm"
+          wrap="nowrap"
+          className="bg-surface rounded-2xl px-4 sm:px-6 border border-border shadow-sm"
         >
-          <Group>
+          <Group wrap="nowrap" gap="xs">
             <Burger
               opened={mobileOpened}
               onClick={toggleMobile}
@@ -346,16 +435,17 @@ export default function AdminLayout({
               color="#64748B"
             />
             <Text className="font-bold tracking-tight text-primary" size="lg">
-              Dashboard
+              {getHeaderTitle()}
             </Text>
           </Group>
 
-          <Group gap="md" align="center">
+          <Group gap="xs" align="center" wrap="nowrap">
             {/* Dynamic Local Date Widget */}
             <Flex
               align="center"
               gap={6}
-              className="hidden md:flex bg-app px-3 py-1.5 rounded-lg border border-border mr-2"
+              visibleFrom="md"
+              className="bg-app px-3 py-1.5 rounded-lg border border-border mr-1"
               style={{ minHeight: 34 }}
             >
               <IconCalendarEvent size={16} className="text-brand" />
@@ -381,6 +471,7 @@ export default function AdminLayout({
               orientation="vertical"
               h={32}
               color="var(--color-border)"
+              visibleFrom="sm"
             />
 
             <Menu shadow="md" width={200} radius="12px" position="bottom-end">
@@ -389,18 +480,29 @@ export default function AdminLayout({
                   <Avatar
                     radius="xl"
                     size="md"
-                    src="https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/avatars/avatar-1.png"
-                  />
+                    color="sage"
+                    alt={user?.name || "Admin"}
+                    styles={{
+                      placeholder: {
+                        fontWeight: 700,
+                        backgroundColor: "var(--color-surface)",
+                        color: "var(--color-primary)",
+                        border: "1px solid var(--color-border)",
+                      }
+                    }}
+                  >
+                    {user?.name?.charAt(0).toUpperCase() || "A"}
+                  </Avatar>
                   <div className="hidden md:block text-left">
                     <Text
                       size="sm"
                       className="font-bold text-primary"
                       style={{ letterSpacing: -0.3 }}
                     >
-                      Shin thant
+                      {user?.name || "Memuat..."}
                     </Text>
                     <Text size="xs" className="text-secondary font-medium">
-                      Frontend dev
+                      {user ? (user.role === "superadmin" ? "Super Admin" : "Production Admin") : "Admin"}
                     </Text>
                   </div>
                 </UnstyledButton>

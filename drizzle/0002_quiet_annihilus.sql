@@ -1,0 +1,1 @@
+ALTER TABLE "invitation_details" ADD COLUMN "payment_methods_json" text;

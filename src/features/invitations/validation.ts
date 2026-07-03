@@ -56,7 +56,7 @@ export const WizardEventSchema = z.object({
     .string()
     .trim()
     .min(2, "Nama acara minimal 2 karakter")
-    .max(100, "Nama acara maksimal 100 karakter"),
+    .max(100, "Nama acara maksimal 255 karakter"),
 
   date: isoDate,
   startTime: timeHHMM,
@@ -100,7 +100,44 @@ export const WizardGallerySchema = z.object({
 export type WizardGalleryInput = z.infer<typeof WizardGallerySchema>;
 
 // ---------------------------------------------------------------------------
-// 4. SaveWizardSchema — Complete wizard payload
+// 4. Invitation Details sub-schema
+// ---------------------------------------------------------------------------
+export const paymentMethodSchema = z.object({
+  bankName: z.string().trim().min(1, "Nama Bank / E-Wallet wajib diisi"),
+  bankAccountNumber: z.string().trim().min(1, "Nomor Rekening wajib diisi"),
+  bankAccountHolder: z.string().trim().min(1, "Nama Pemilik Rekening wajib diisi"),
+});
+
+export const invitationDetailsSchema = z.object({
+  // Data Mempelai Pria (Opsional jika Khitanan/Aqiqah)
+  groomName: z.string().min(3, "Nama lengkap pria minimal 3 karakter").optional().or(z.literal("")),
+  groomNickname: z.string().min(2, "Nama panggilan pria minimal 2 karakter").optional().or(z.literal("")),
+  groomFather: z.string().optional(),
+  groomMother: z.string().optional(),
+  groomInstagram: z.string().optional(),
+
+  // Data Mempelai Wanita (Opsional jika Khitanan/Aqiqah)
+  brideName: z.string().min(3, "Nama lengkap wanita minimal 3 karakter").optional().or(z.literal("")),
+  brideNickname: z.string().min(2, "Nama panggilan wanita minimal 2 karakter").optional().or(z.literal("")),
+  brideFather: z.string().optional(),
+  brideMother: z.string().optional(),
+  brideInstagram: z.string().optional(),
+
+  // Konten Acara Non-Pernikahan (Opsional jika Pernikahan)
+  hostName: z.string().optional(),
+  childName: z.string().optional(),
+
+  // Data Gift Elektronik / Rekening
+  bankName: z.string().optional(),
+  bankAccountNumber: z.string().optional(),
+  bankAccountHolder: z.string().optional(),
+  paymentMethods: z.array(paymentMethodSchema).default([]),
+});
+
+export type InvitationDetailsInput = z.infer<typeof invitationDetailsSchema>;
+
+// ---------------------------------------------------------------------------
+// 5. SaveWizardSchema — Complete wizard payload
 // ---------------------------------------------------------------------------
 export const SaveWizardSchema = z.object({
   /** Core invitation info */
@@ -126,6 +163,36 @@ export const SaveWizardSchema = z.object({
 
   /** Gallery is optional (can be empty) */
   galleries: z.array(WizardGallerySchema).max(30, "Maksimal 30 item galeri").default([]),
+
+  /** Personal & Subject Details */
+  details: invitationDetailsSchema,
 });
 
 export type SaveWizardInput = z.infer<typeof SaveWizardSchema>;
+
+// ---------------------------------------------------------------------------
+// 5. RSVP Submission Schema
+// ---------------------------------------------------------------------------
+export const RsvpSubmissionSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2, "Nama minimal 2 karakter")
+    .max(255, "Nama maksimal 255 karakter"),
+  isAttending: z.enum(["present", "absent", "maybe"], {
+    message: "Silakan pilih status kehadiran",
+  }),
+  totalGuestsBringing: z
+    .number()
+    .int()
+    .min(1, "Minimal 1 tamu")
+    .max(10, "Maksimal 10 tamu")
+    .default(1),
+  wishesText: z
+    .string()
+    .trim()
+    .max(2000, "Pesan/doa maksimal 2000 karakter")
+    .optional(),
+});
+
+export type RsvpSubmissionInput = z.infer<typeof RsvpSubmissionSchema>;

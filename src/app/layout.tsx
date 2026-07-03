@@ -6,6 +6,7 @@ import "@mantine/core/styles.css";
 import "@mantine/notifications/styles.css";
 import "@mantine/dates/styles.css";
 import "./globals.css";
+import { ConnectivityManager } from "@/components/ConnectivityManager";
 
 // ---------------------------------------------------------------------------
 // Fonts — loaded via next/font for performance optimization
@@ -116,11 +117,14 @@ export default function RootLayout({
          * ColorSchemeScript must be placed in <head> to prevent the
          * flash-of-incorrect-color-scheme (FOICS) on first paint.
          */}
-        <ColorSchemeScript defaultColorScheme="auto" />
+        {typeof window === "undefined" && (
+          <ColorSchemeScript defaultColorScheme="auto" />
+        )}
       </head>
       <body className="antialiased">
         <MantineProvider theme={theme} defaultColorScheme="auto">
           <Notifications position="top-right" zIndex={9999} />
+          <ConnectivityManager />
           {children}
         </MantineProvider>
       </body>

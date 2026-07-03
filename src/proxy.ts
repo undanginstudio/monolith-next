@@ -54,6 +54,7 @@ const ROUTE_PERMISSION_MAP: ReadonlyArray<{
 const PUBLIC_PATHS = [
   "/login",
   "/u",            // Guest invitation pages
+  "/preview",      // Shareable preview links for clients
   "/api/workflow", // QStash webhook callbacks
   "/unauthorized",
 ];

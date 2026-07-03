@@ -145,14 +145,70 @@ export const rsvpAndWishes = pgTable("rsvp_and_wishes", {
 });
 
 // ---------------------------------------------------------------------------
+// Table: invitation_details
+// ---------------------------------------------------------------------------
+export const invitationDetails = pgTable("invitation_details", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  invitationId: uuid("invitation_id")
+    .notNull()
+    .unique()
+    .references(() => invitations.id, { onDelete: "cascade" }),
+
+  // Mempelai Pria
+  groomName: varchar("groom_name", { length: 255 }),
+  groomNickname: varchar("groom_nickname", { length: 255 }),
+  groomFather: varchar("groom_father", { length: 255 }),
+  groomMother: varchar("groom_mother", { length: 255 }),
+  groomInstagram: varchar("groom_instagram", { length: 255 }),
+
+  // Mempelai Wanita
+  brideName: varchar("bride_name", { length: 255 }),
+  brideNickname: varchar("bride_nickname", { length: 255 }),
+  brideFather: varchar("bride_father", { length: 255 }),
+  brideMother: varchar("bride_mother", { length: 255 }),
+  brideInstagram: varchar("bride_instagram", { length: 255 }),
+
+  // Ekstensi Acara Non-Pernikahan
+  hostName: varchar("host_name", { length: 255 }),
+  childName: varchar("child_name", { length: 255 }),
+
+  // Akomodasi Transaksi Digital Hadiah / Gift
+  bankName: varchar("bank_name", { length: 100 }),
+  bankAccountNumber: varchar("bank_account_number", { length: 100 }),
+  bankAccountHolder: varchar("bank_account_holder", { length: 255 }),
+  paymentMethodsJson: text("payment_methods_json"),
+
+  // Konten Dinamis Tambahan
+  loveStoryJson: text("love_story_json"), // bisa juga dimigrasi ke jsonb() dari drizzle
+
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
+// ---------------------------------------------------------------------------
 // Relations
 // ---------------------------------------------------------------------------
 export const invitationsRelations = relations(invitations, ({ one, many }) => ({
   order: one(orders, { fields: [invitations.orderId], references: [orders.id] }),
+  details: one(invitationDetails, {
+    fields: [invitations.id],
+    references: [invitationDetails.invitationId],
+  }),
   events: many(invitationEvents),
   galleries: many(invitationGalleries),
   guests: many(guests),
   rsvpAndWishes: many(rsvpAndWishes),
+}));
+
+export const invitationDetailsRelations = relations(invitationDetails, ({ one }) => ({
+  invitation: one(invitations, {
+    fields: [invitationDetails.invitationId],
+    references: [invitations.id],
+  }),
 }));
 
 export const invitationEventsRelations = relations(invitationEvents, ({ one }) => ({
@@ -208,6 +264,8 @@ export type Invitation = typeof invitations.$inferSelect;
 export type NewInvitation = typeof invitations.$inferInsert;
 export type InvitationEvent = typeof invitationEvents.$inferSelect;
 export type NewInvitationEvent = typeof invitationEvents.$inferInsert;
+export type InvitationDetail = typeof invitationDetails.$inferSelect;
+export type NewInvitationDetail = typeof invitationDetails.$inferInsert;
 export type InvitationGallery = typeof invitationGalleries.$inferSelect;
 export type NewInvitationGallery = typeof invitationGalleries.$inferInsert;
 export type PhysicalInvitationDetail = typeof physicalInvitationDetails.$inferSelect;

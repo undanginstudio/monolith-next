@@ -8,6 +8,20 @@
       "when": 1782804942527,
       "tag": "0000_warm_natasha_romanoff",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1782896256035,
+      "tag": "0001_chubby_red_ghost",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1782973846321,
+      "tag": "0002_quiet_annihilus",
+      "breakpoints": true
     }
   ]
 }
