@@ -75,7 +75,12 @@ export const { POST } = serve<BlastPayload>(async (context) => {
     process.env.WHATSAPP_GATEWAY_BASE_URL || "https://api.wa-gateway.com/send";
   const gatewayKey = process.env.WHATSAPP_GATEWAY_API_KEY;
 
-  if (!gatewayKey) {
+  const isMockMode =
+    gatewayKey === "mock" ||
+    gatewayKey === "test" ||
+    (process.env.NODE_ENV === "development" && !gatewayKey);
+
+  if (!gatewayKey && !isMockMode) {
     throw new Error("WHATSAPP_GATEWAY_API_KEY is not configured on the server.");
   }
 
@@ -100,22 +105,28 @@ export const { POST } = serve<BlastPayload>(async (context) => {
         `Kehadiran Anda adalah suatu kehormatan bagi kami. Terima kasih.`;
 
       try {
-        const response = await fetch(gatewayUrl, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${gatewayKey}`,
-          },
-          body: JSON.stringify({
-            phone: guest.guestWhatsapp,
-            message: message,
-          }),
-        });
+        if (isMockMode) {
+          console.log(`[Workflow WA Blast - MOCK] Sending to ${guest.guestName} (${guest.guestWhatsapp})`);
+          // Simulate latency
+          await new Promise((resolve) => setTimeout(resolve, 300));
+        } else {
+          const response = await fetch(gatewayUrl, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${gatewayKey}`,
+            },
+            body: JSON.stringify({
+              phone: guest.guestWhatsapp,
+              message: message,
+            }),
+          });
 
-        if (!response.ok) {
-          throw new Error(
-            `WhatsApp gateway API returned error code ${response.status}`
-          );
+          if (!response.ok) {
+            throw new Error(
+              `WhatsApp gateway API returned error code ${response.status}`
+            );
+          }
         }
 
         // Update DB status to 'sent'

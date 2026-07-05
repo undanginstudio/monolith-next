@@ -3,13 +3,17 @@
 import React, { useState, useEffect } from "react";
 import { 
   fetchWaBlastSimDataAction, 
-  triggerWaBlastSimulationAction 
+  triggerWaBlastSimulationAction,
+  seedSimulationGuestsAction,
+  triggerRealWorkflowBlastAction
 } from "@/features/system/actions/system.actions";
 import { 
   IconCheck, 
   IconX, 
   IconServer,
-  IconRefresh
+  IconRefresh,
+  IconUsers,
+  IconSend
 } from "@tabler/icons-react";
 
 export default function WaBlastManage() {
@@ -52,6 +56,40 @@ export default function WaBlastManage() {
     }
   };
 
+  const handleSeedGuests = async () => {
+    setLoading(true);
+    try {
+      const res = await seedSimulationGuestsAction();
+      if (res.success) {
+        setNotif({ type: "success", msg: res.message || "Tamu simulasi berhasil ditambahkan." });
+        loadStats();
+      } else {
+        setNotif({ type: "error", msg: res.error || "Gagal menambahkan tamu simulasi." });
+      }
+    } catch {
+      setNotif({ type: "error", msg: "Terjadi kesalahan server." });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleTriggerRealWorkflow = async () => {
+    setLoading(true);
+    try {
+      const res = await triggerRealWorkflowBlastAction();
+      if (res.success) {
+        setNotif({ type: "success", msg: res.message || "Upstash Workflow berhasil dipicu!" });
+        loadStats();
+      } else {
+        setNotif({ type: "error", msg: res.error || "Gagal memicu QStash Workflow." });
+      }
+    } catch {
+      setNotif({ type: "error", msg: "Terjadi kesalahan server." });
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="flex flex-col gap-6 w-full max-w-6xl mx-auto p-4 md:p-8">
       {notif && (
@@ -84,12 +122,30 @@ export default function WaBlastManage() {
             Refresh
           </button>
           <button 
+            onClick={handleSeedGuests}
+            disabled={loading}
+            className="inline-flex items-center gap-1.5 border border-[#7A8F81] text-[#7A8F81] hover:bg-[#7A8F81]/5 font-semibold py-2.5 px-4 rounded-xl text-xs md:text-sm transition-all"
+          >
+            <IconUsers size={16} />
+            Seed Tamu Simulasi
+          </button>
+          <button 
             onClick={handleTriggerWaBlastSim}
             disabled={waStats.pending === 0 || loading}
             className="inline-flex items-center gap-1.5 bg-[#7A8F81] hover:bg-[#627668] disabled:bg-gray-300 dark:disabled:bg-neutral-800 disabled:text-gray-500 text-white font-semibold py-2.5 px-4 rounded-xl text-xs md:text-sm shadow-sm transition-all"
+            title="Ubah status di DB lokal secara acak instan"
           >
             <IconServer size={16} />
-            Simulasi Pengiriman
+            Simulasi DB Lokal
+          </button>
+          <button 
+            onClick={handleTriggerRealWorkflow}
+            disabled={waStats.pending === 0 || loading}
+            className="inline-flex items-center gap-1.5 bg-[#4f46e5] hover:bg-[#4338ca] disabled:bg-gray-300 dark:disabled:bg-neutral-800 disabled:text-gray-500 text-white font-semibold py-2.5 px-4 rounded-xl text-xs md:text-sm shadow-sm transition-all"
+            title="Picu antrean riil melalui Upstash Workflow & QStash"
+          >
+            <IconSend size={16} />
+            Kirim Real via QStash
           </button>
         </div>
       </div>

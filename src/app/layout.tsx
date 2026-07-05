@@ -118,11 +118,11 @@ export default function RootLayout({
          * flash-of-incorrect-color-scheme (FOICS) on first paint.
          */}
         {typeof window === "undefined" && (
-          <ColorSchemeScript defaultColorScheme="auto" />
+          <ColorSchemeScript defaultColorScheme="light" />
         )}
       </head>
       <body className="antialiased">
-        <MantineProvider theme={theme} defaultColorScheme="auto">
+        <MantineProvider theme={theme} defaultColorScheme="light">
           <Notifications position="top-right" zIndex={9999} />
           <ConnectivityManager />
           {children}

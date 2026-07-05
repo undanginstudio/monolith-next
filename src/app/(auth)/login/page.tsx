@@ -101,7 +101,7 @@ function LoginForm() {
           <div>
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-xs font-semibold tracking-wide text-[#b3c7b9] backdrop-blur-sm">
               <Sparkles size={12} />
-              SaaS Admin Portal
+              Admin Portal
             </span>
             <Title className="text-4xl font-extrabold tracking-tight leading-tight mt-6 text-white max-w-sm">
               Manage & Craft Exquisite Invitations Today.

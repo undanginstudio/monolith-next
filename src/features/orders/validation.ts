@@ -107,3 +107,30 @@ export const VerifyPaymentSchema = z.object({
 });
 
 export type VerifyPaymentInput = z.infer<typeof VerifyPaymentSchema>;
+
+// ---------------------------------------------------------------------------
+// 4. UpdateOrderSchema
+// ---------------------------------------------------------------------------
+export const UpdateOrderSchema = z.object({
+  id: z.string().uuid("Order ID harus berupa UUID yang valid"),
+  clientName: z
+    .string()
+    .trim()
+    .min(2, "Nama klien minimal 2 karakter")
+    .max(255, "Nama klien maksimal 255 karakter"),
+
+  clientWhatsapp: whatsappNumber,
+
+  templateId: z
+    .string()
+    .uuid("Template ID harus berupa UUID yang valid")
+    .nullable()
+    .optional(),
+
+  orderType: orderTypeSchema,
+
+  totalPrice: rupiah,
+  orderStatus: orderStatusSchema,
+});
+
+export type UpdateOrderInput = z.infer<typeof UpdateOrderSchema>;

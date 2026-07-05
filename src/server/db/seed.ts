@@ -26,9 +26,9 @@ async function main() {
   const client = postgres(process.env.DATABASE_URL, { max: 1 });
   const db = drizzle(client);
 
-  const email = "superadmin@undangin.studio";
-  const password = "SuperAdminPassword123!";
-  const name = "Super Admin Ganteng";
+  const email = "email@example.com";
+  const password = "password";
+  const name = "Nama";
 
   console.log(`[Seeder] Hashing password for '${email}'...`);
   const passwordHash = await bcrypt.hash(password, 12);

@@ -22,9 +22,11 @@ import {
   CreateOrderSchema,
   UpdateOrderStatusSchema,
   VerifyPaymentSchema,
+  UpdateOrderSchema,
   type CreateOrderInput,
   type UpdateOrderStatusInput,
   type VerifyPaymentInput,
+  type UpdateOrderInput,
 } from "../validation";
 import {
   buildOrderNumberPrefix,
@@ -325,6 +327,54 @@ export async function verifyPaymentAction(
 
     console.error("[verifyPaymentAction]", error);
     return { success: false, error: "Gagal memverifikasi pembayaran." };
+  }
+}
+
+export async function updateOrderAction(
+  rawInput: UpdateOrderInput
+): Promise<OrderActionResult<Order>> {
+  await assertPermission(PERMISSIONS.MANAGE_ORDERS);
+
+  const parsed = UpdateOrderSchema.safeParse(rawInput);
+  if (!parsed.success) {
+    const fieldErrors = Object.fromEntries(
+      Object.entries(parsed.error.flatten().fieldErrors).map(([k, v]) => [
+        k,
+        v?.[0] ?? "Input tidak valid",
+      ])
+    );
+    return {
+      success: false,
+      error: "Input tidak valid. Periksa kembali form Anda.",
+      fieldErrors,
+    };
+  }
+
+  const { id, clientName, clientWhatsapp, templateId, orderType, totalPrice, orderStatus } = parsed.data;
+
+  try {
+    const [updated] = await db
+      .update(orders)
+      .set({
+        clientName,
+        clientWhatsapp,
+        templateId,
+        orderType,
+        totalPrice: String(totalPrice),
+        orderStatus,
+        updatedAt: new Date(),
+      })
+      .where(eq(orders.id, id))
+      .returning();
+
+    if (!updated) {
+      return { success: false, error: "Pesanan tidak ditemukan." };
+    }
+
+    return { success: true, data: updated };
+  } catch (error) {
+    console.error("[updateOrderAction]", error);
+    return { success: false, error: "Gagal memperbarui data pesanan." };
   }
 }
 

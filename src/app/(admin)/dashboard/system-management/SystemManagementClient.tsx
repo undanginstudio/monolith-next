@@ -295,9 +295,9 @@ export default function SystemManagementClient({ initialUser }: { initialUser: a
           <table className="w-full min-w-[600px] text-left border-collapse">
             <thead>
               <tr className="bg-slate-50 dark:bg-neutral-900/50 border-b border-slate-100 dark:border-neutral-800">
-                <th className="py-3 px-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Nama Staf</th>
+                <th className="py-3 px-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Nama User</th>
                 <th className="py-3 px-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Email</th>
-                <th className="py-3 px-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Peran (Role)</th>
+                <th className="py-3 px-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Role</th>
                 <th className="py-3 px-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Status</th>
                 <th className="py-3 px-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider text-right">Aksi</th>
               </tr>

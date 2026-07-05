@@ -7,6 +7,8 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import Image from "next/image";
+import logoImg from "@/assets/images/logo.png";
 import {
   AppShell,
   Burger,
@@ -33,7 +35,6 @@ import {
   IconLogout,
   IconUser,
   IconLink,
-  IconSquareLetterM,
   IconChevronLeft,
   IconChevronRight,
   IconCalendarEvent,
@@ -196,14 +197,30 @@ export default function AdminLayout({
           {/* Logo & Toggle */}
           <Flex align="center" justify="space-between" mb="lg" px={4} mt={4}>
             <Group gap={0} wrap="nowrap">
-              <ThemeIcon
-                radius="xl"
-                size={32}
-                color="#8A4BFF"
-                style={{ flexShrink: 0 }}
+              <div 
+                style={{ 
+                  width: 36, 
+                  height: 36, 
+                  borderRadius: "50%", 
+                  backgroundColor: "rgba(122, 143, 129, 0.08)", 
+                  border: "1px solid rgba(122, 143, 129, 0.2)", 
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  flexShrink: 0,
+                  boxShadow: "0 2px 6px rgba(0, 0, 0, 0.04)"
+                }}
               >
-                <IconSquareLetterM size={20} stroke={2} />
-              </ThemeIcon>
+                <div style={{ width: 22, height: 22, position: "relative" }}>
+                  <Image
+                    src={logoImg}
+                    alt="Logo"
+                    fill
+                    style={{ objectFit: "contain" }}
+                    priority
+                  />
+                </div>
+              </div>
               <Text
                 fw={700}
                 size="lg"
@@ -214,7 +231,7 @@ export default function AdminLayout({
                   marginLeft: isExpanded ? 12 : 0,
                 }}
               >
-                Mantine
+                Undangin.studio
               </Text>
             </Group>
 

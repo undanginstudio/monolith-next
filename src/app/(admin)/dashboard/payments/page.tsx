@@ -1,6 +1,6 @@
 import React from "react";
 import { getCurrentUser } from "@/features/auth/actions/auth.actions";
-import { notFound } from "next/navigation";
+import { redirect } from "next/navigation";
 import PaymentsLogManage from "@/features/system/components/PaymentsLogManage";
 
 export const metadata = {
@@ -12,7 +12,7 @@ export default async function PaymentsLogPage() {
   
   // Guard: Accessible only to superadmin and admin roles
   if (!user || (user.role !== "superadmin" && user.role !== "admin")) {
-    notFound();
+    redirect("/unauthorized?from=payments");
   }
 
   return <PaymentsLogManage />;

@@ -17,6 +17,7 @@ import {
   TextInput,
   Checkbox,
   Tabs,
+  Stack,
 } from "@mantine/core";
 import {
   Plus,
@@ -30,11 +31,14 @@ import {
   ChevronRight,
   Search,
   Wand2,
+  Edit,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { initializeInvitationAction } from "@/features/invitations/actions/wizard.actions";
 import { CreateOrderForm } from "./CreateOrderForm";
 import { VerifyPaymentForm } from "./VerifyPaymentForm";
+import { EditOrderForm } from "./EditOrderForm";
+import { updateOrderStatusAction } from "@/features/orders/actions/order.actions";
 import type { Order } from "@/server/schema/orders";
 import PhysicalProductionManage from "@/features/system/components/PhysicalProductionManage";
 
@@ -57,8 +61,12 @@ export function OrderListClient({ orders, userRole }: OrderListClientProps) {
   // Modal / Drawer States
   const [createDrawerOpen, setCreateDrawerOpen] = useState(false);
   const [verifyModalOpen, setVerifyModalOpen] = useState(false);
+  const [editModalOpen, setEditModalOpen] = useState(false);
+  const [cancelModalOpen, setCancelModalOpen] = useState(false);
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
+  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [buildingOrderId, setBuildingOrderId] = useState<string | null>(null);
+  const [cancelling, setCancelling] = useState(false);
 
   const router = useRouter();
 
@@ -74,6 +82,37 @@ export function OrderListClient({ orders, userRole }: OrderListClientProps) {
   const handleVerifyClick = (orderId: string) => {
     setSelectedOrderId(orderId);
     setVerifyModalOpen(true);
+  };
+
+  const handleEditClick = (order: Order) => {
+    setSelectedOrder(order);
+    setEditModalOpen(true);
+  };
+
+  const handleCancelClick = (order: Order) => {
+    setSelectedOrder(order);
+    setCancelModalOpen(true);
+  };
+
+  const handleConfirmCancel = async () => {
+    if (!selectedOrder) return;
+    setCancelling(true);
+    try {
+      const res = await updateOrderStatusAction({
+        orderId: selectedOrder.id,
+        status: "cancelled",
+      });
+      if (res.success) {
+        setCancelModalOpen(false);
+        router.refresh();
+      } else {
+        alert(`Gagal membatalkan pesanan: ${res.error}`);
+      }
+    } catch {
+      alert("Terjadi kesalahan server saat membatalkan pesanan.");
+    } finally {
+      setCancelling(false);
+    }
   };
 
   // BR-006: Only payment_verified or in_production orders can access the wizard
@@ -253,10 +292,13 @@ export function OrderListClient({ orders, userRole }: OrderListClientProps) {
           </Menu.Target>
 
           <Menu.Dropdown>
-            <Menu.Item leftSection={<FileText size={14} />}>
+            <Menu.Item 
+              leftSection={<Edit size={14} />}
+              onClick={() => handleEditClick(order)}
+            >
               Detail Pesanan
             </Menu.Item>
-            
+
             {order.orderStatus === "pending_payment" && canVerifyPayment && (
               <Menu.Item
                 leftSection={<CheckCircle size={14} className="text-blue-500" />}
@@ -285,6 +327,8 @@ export function OrderListClient({ orders, userRole }: OrderListClientProps) {
             <Menu.Item
               leftSection={<Trash size={14} />}
               color="red"
+              disabled={order.orderStatus === "completed" || order.orderStatus === "cancelled"}
+              onClick={() => handleCancelClick(order)}
             >
               Batalkan
             </Menu.Item>
@@ -533,6 +577,71 @@ export function OrderListClient({ orders, userRole }: OrderListClientProps) {
             onSuccess={() => setVerifyModalOpen(false)}
           />
         )}
+      </Modal>
+
+      <Modal
+        opened={editModalOpen}
+        onClose={() => setEditModalOpen(false)}
+        title={
+          <Text fw={700} size="lg" className="text-primary tracking-tight font-serif">
+            Ubah Data Pesanan Klien
+          </Text>
+        }
+        centered
+        radius="md"
+        padding="xl"
+      >
+        {selectedOrder && (
+          <EditOrderForm
+            order={selectedOrder}
+            onSuccess={() => {
+              setEditModalOpen(false);
+              router.refresh();
+            }}
+          />
+        )}
+      </Modal>
+
+      <Modal
+        opened={cancelModalOpen}
+        onClose={() => setCancelModalOpen(false)}
+        title={
+          <Text fw={700} size="lg" className="text-red-600 tracking-tight font-serif">
+            Konfirmasi Pembatalan Pesanan
+          </Text>
+        }
+        centered
+        radius="md"
+        padding="xl"
+      >
+        <Stack gap="md">
+          <Text size="sm" className="text-slate-600 dark:text-slate-300">
+            Apakah Anda yakin ingin membatalkan pesanan untuk klien{" "}
+            <span className="font-bold text-slate-800 dark:text-white">
+              {selectedOrder?.clientName}
+            </span>{" "}
+            (Invoice: <span className="font-mono text-red-500 font-semibold">#{selectedOrder?.orderNumber}</span>)?
+          </Text>
+
+          <div className="p-3 bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-900/50 rounded-xl text-xs text-red-800 dark:text-red-400 font-medium">
+            ⚠️ Perhatian: Aksi ini tidak dapat dibatalkan atau dikembalikan setelah dikonfirmasi. 
+            Semua proses produksi undangan digital maupun fisik akan dihentikan sepenuhnya.
+          </div>
+
+          <Group justify="end" className="pt-2">
+            <Button variant="subtle" color="gray" onClick={() => setCancelModalOpen(false)}>
+              Batal
+            </Button>
+            <Button 
+              color="red" 
+              onClick={handleConfirmCancel}
+              loading={cancelling}
+              radius="md"
+            >
+              Ya, Batalkan Pesanan
+            </Button>
+          </Group>
+        </Stack>
       </Modal>
     </div>
   );

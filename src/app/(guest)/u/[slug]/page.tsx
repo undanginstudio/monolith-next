@@ -2,6 +2,10 @@ import React from "react";
 import { notFound } from "next/navigation";
 import { getInvitationTreeBySlug } from "@/features/invitations/services/invitation.service";
 import { getTemplateComponent } from "@/features/invitations/templates";
+import { db } from "@/server/db";
+import { orders } from "@/server/schema/orders";
+import { templates } from "@/server/schema/templates";
+import { eq } from "drizzle-orm";
 
 // Next.js ISR Config: Revalidate this page in the background every 60 seconds
 // This satisfies NFR-004 to prevent DB hammering under high traffic.
@@ -42,11 +46,32 @@ export default async function GuestInvitationPage({ params }: GuestPageProps) {
     notFound();
   }
 
-  // 2. Resolve template component (Fallback to W-BASIC-01 if unspecified)
-  // In a full schema we would read `tree.invitation.templateCode`, here we default.
-  const templateCode = "W-BASIC-01"; 
+  // 2. Resolve template code from database
+  let templateCode = "W-BASIC-01"; // Fallback default
+  if (tree.invitation.orderId) {
+    const [orderWithTemplate] = await db
+      .select({ templateCode: templates.templateCode })
+      .from(orders)
+      .innerJoin(templates, eq(orders.templateId, templates.id))
+      .where(eq(orders.id, tree.invitation.orderId))
+      .limit(1);
+
+    if (orderWithTemplate) {
+      templateCode = orderWithTemplate.templateCode;
+    }
+  }
+
   const TemplateComponent = getTemplateComponent(templateCode);
+  if (!TemplateComponent) {
+    notFound();
+  }
 
   // 3. Render the specific dynamic template wrapper
-  return <TemplateComponent data={tree} />;
+  return (
+    <TemplateComponent 
+      invitation={tree.invitation}
+      invitation_details={tree.details}
+      invitation_events={tree.events}
+    />
+  );
 }
