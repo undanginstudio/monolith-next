@@ -18,6 +18,7 @@ import {
   Checkbox,
   Tabs,
   Stack,
+  Skeleton,
 } from "@mantine/core";
 import {
   Plus,
@@ -76,8 +77,15 @@ export function OrderListClient({ orders, userRole }: OrderListClientProps) {
   const [page, setPage] = useState(1);
   const [activeStatuses, setActiveStatuses] = useState<string[]>([]);
   const [activeTab, setActiveTab] = useState<"orders" | "printing">("orders");
+  // Tracks when a server action + router.refresh() cycle is in flight
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
   const canVerifyPayment = userRole === "superadmin" || userRole === "finance";
+
+  // Reset refreshing indicator when new orders data arrives from server
+  React.useEffect(() => {
+    setIsRefreshing(false);
+  }, [orders]);
 
   const handleVerifyClick = (orderId: string) => {
     setSelectedOrderId(orderId);
@@ -104,6 +112,7 @@ export function OrderListClient({ orders, userRole }: OrderListClientProps) {
       });
       if (res.success) {
         setCancelModalOpen(false);
+        setIsRefreshing(true);
         router.refresh();
       } else {
         alert(`Gagal membatalkan pesanan: ${res.error}`);
@@ -479,7 +488,25 @@ export function OrderListClient({ orders, userRole }: OrderListClientProps) {
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
-              {rows.length > 0 ? (
+              {isRefreshing ? (
+                // ── SKELETON ROWS (shown while router.refresh() is in-flight) ──
+                Array.from({ length: 5 }).map((_, rowIdx) => (
+                  <Table.Tr key={`skeleton-${rowIdx}`} className="border-b border-slate-100 dark:border-neutral-800">
+                    <Table.Td className="py-4">
+                      <Group gap="sm" wrap="nowrap">
+                        <Skeleton height={36} width={36} radius="md" />
+                        <Skeleton height={14} radius="sm" width={`${65 + (rowIdx * 7) % 25}%`} />
+                      </Group>
+                    </Table.Td>
+                    <Table.Td><Skeleton height={14} radius="sm" width={`${60 + (rowIdx * 9) % 25}%`} /></Table.Td>
+                    <Table.Td><Skeleton height={14} radius="sm" width={`${70 + (rowIdx * 5) % 20}%`} /></Table.Td>
+                    <Table.Td><Skeleton height={14} radius="sm" width={`${75 + (rowIdx * 3) % 15}%`} /></Table.Td>
+                    <Table.Td><Skeleton height={14} radius="sm" width={`${65 + (rowIdx * 11) % 25}%`} /></Table.Td>
+                    <Table.Td><Skeleton height={28} radius="xl" width={`${70 + (rowIdx * 4) % 20}%`} /></Table.Td>
+                    <Table.Td align="right"><Skeleton height={28} width={28} radius="md" className="ml-auto" /></Table.Td>
+                  </Table.Tr>
+                ))
+              ) : rows.length > 0 ? (
                 rows
               ) : (
                 <Table.Tr>
@@ -596,6 +623,7 @@ export function OrderListClient({ orders, userRole }: OrderListClientProps) {
             order={selectedOrder}
             onSuccess={() => {
               setEditModalOpen(false);
+              setIsRefreshing(true);
               router.refresh();
             }}
           />

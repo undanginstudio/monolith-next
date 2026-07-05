@@ -10,6 +10,7 @@ import {
   Alert,
   Paper,
   Card,
+  Skeleton,
 } from "@mantine/core";
 import { useForm, FormProvider } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -868,6 +869,7 @@ export function WizardBuilder({
               p="xl"
             >
               <div className="flex-1 min-h-[400px] relative">
+                <Skeleton visible={submitting} radius="md">
                 <AnimatePresence mode="wait" custom={direction}>
                   <motion.div
                     key={activeStep}
@@ -889,6 +891,7 @@ export function WizardBuilder({
                     {activeStep === 4 && <Step5_Review />}
                   </motion.div>
                 </AnimatePresence>
+                </Skeleton>
               </div>
 
               {/* ── SUCCESS / ERROR ALERTS ── */}

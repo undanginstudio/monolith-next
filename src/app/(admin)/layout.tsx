@@ -216,6 +216,7 @@ export default function AdminLayout({
                     src={logoImg}
                     alt="Logo"
                     fill
+                    sizes="22px"
                     style={{ objectFit: "contain" }}
                     priority
                   />

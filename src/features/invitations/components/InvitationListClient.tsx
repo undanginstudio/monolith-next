@@ -14,6 +14,7 @@ import {
   Pagination,
   TextInput,
   Badge,
+  Skeleton,
 } from "@mantine/core";
 import {
   MoreHorizontal,
@@ -52,6 +53,13 @@ export function InvitationListClient({ invitations, userRole }: InvitationListCl
   const [limit, setLimit] = useState(10);
   const [page, setPage] = useState(1);
   const [publishingId, setPublishingId] = useState<string | null>(null);
+  // Tracks publish/unpublish + router.refresh() cycle
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  // Reset refreshing indicator when new invitation data arrives from server
+  React.useEffect(() => {
+    setIsRefreshing(false);
+  }, [invitations]);
 
   const handlePublish = async (invitationId: string) => {
     setPublishingId(invitationId);
@@ -63,6 +71,7 @@ export function InvitationListClient({ invitations, userRole }: InvitationListCl
           message: "Undangan kini dapat diakses oleh publik.",
           color: "teal",
         });
+        setIsRefreshing(true);
       } else {
         notifications.show({
           title: "Gagal",
@@ -91,6 +100,7 @@ export function InvitationListClient({ invitations, userRole }: InvitationListCl
           message: "Undangan kini kembali berstatus Draft dan tidak dapat diakses publik.",
           color: "orange",
         });
+        setIsRefreshing(true);
       } else {
         notifications.show({
           title: "Gagal",
@@ -319,7 +329,23 @@ export function InvitationListClient({ invitations, userRole }: InvitationListCl
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
-              {rows.length > 0 ? (
+              {isRefreshing ? (
+                // ── SKELETON ROWS (shown while router.refresh() is in-flight) ──
+                Array.from({ length: 5 }).map((_, rowIdx) => (
+                  <Table.Tr key={`skeleton-${rowIdx}`} className="border-b border-slate-100 dark:border-neutral-800">
+                    <Table.Td className="py-4">
+                      <Group gap="sm" wrap="nowrap">
+                        <Skeleton height={36} width={36} radius="md" />
+                        <Skeleton height={14} radius="sm" width={`${65 + (rowIdx * 7) % 25}%`} />
+                      </Group>
+                    </Table.Td>
+                    <Table.Td><Skeleton height={14} radius="sm" width={`${70 + (rowIdx * 5) % 20}%`} /></Table.Td>
+                    <Table.Td><Skeleton height={14} radius="sm" width={`${75 + (rowIdx * 9) % 15}%`} /></Table.Td>
+                    <Table.Td><Skeleton height={24} radius="xl" width={`${60 + (rowIdx * 11) % 30}%`} /></Table.Td>
+                    <Table.Td align="right"><Skeleton height={28} width={28} radius="md" className="ml-auto" /></Table.Td>
+                  </Table.Tr>
+                ))
+              ) : rows.length > 0 ? (
                 rows
               ) : (
                 <Table.Tr>

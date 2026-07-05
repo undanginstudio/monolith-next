@@ -10,6 +10,7 @@ import {
   IconX,
   IconRefresh
 } from "@tabler/icons-react";
+import { Skeleton } from "@mantine/core";
 
 export default function PaymentsLogManage() {
   const [paymentsLog, setPaymentsLog] = useState<any[]>([]);
@@ -97,7 +98,20 @@ export default function PaymentsLogManage() {
             </tr>
           </thead>
           <tbody>
-            {paymentsLog.length > 0 ? (
+            {loading ? (
+              // ── SKELETON ROWS ─────────────────────────────────────────────
+              Array.from({ length: 5 }).map((_, rowIdx) => (
+                <tr key={`skeleton-${rowIdx}`} className="border-b border-slate-100 dark:border-neutral-800">
+                  <td className="py-4 px-4"><Skeleton height={14} radius="sm" width={`${60 + (rowIdx * 7) % 25}%`} /></td>
+                  <td className="py-4 px-4"><Skeleton height={14} radius="sm" width={`${70 + (rowIdx * 5) % 20}%`} /></td>
+                  <td className="py-4 px-4"><Skeleton height={14} radius="sm" width={`${65 + (rowIdx * 9) % 25}%`} /></td>
+                  <td className="py-4 px-4"><Skeleton height={14} radius="sm" width={`${75 + (rowIdx * 3) % 15}%`} /></td>
+                  <td className="py-4 px-4"><Skeleton height={14} radius="sm" width="80%" /></td>
+                  <td className="py-4 px-4"><Skeleton height={22} radius="sm" width={`${60 + (rowIdx * 11) % 30}%`} /></td>
+                  <td className="py-4 px-4 text-right"><Skeleton height={28} width={80} radius="lg" className="ml-auto" /></td>
+                </tr>
+              ))
+            ) : paymentsLog.length > 0 ? (
               paymentsLog.map((pay) => (
                 <tr key={pay.id} className="border-b border-slate-100 dark:border-neutral-800 hover:bg-slate-50/50 dark:hover:bg-neutral-800/30 transition-colors">
                   <td className="py-4 px-4 font-mono font-bold text-xs text-[#1E2522] dark:text-slate-200">{pay.orderNumber}</td>

@@ -16,7 +16,11 @@ import {
   Group, 
   Badge,
   Switch,
-  Text
+  Text,
+  SimpleGrid,
+  Card,
+  Skeleton,
+  Stack,
 } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { 
@@ -266,8 +270,30 @@ export default function TemplateCatalogManage() {
       </div>
 
       {/* Grid View Catalog */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
-        {templatesList.length > 0 ? (
+      <SimpleGrid cols={{ base: 1, sm: 2, md: 4 }} spacing="md">
+        {loading && templatesList.length === 0 ? (
+          // ── SKELETON CARD GRID ─────────────────────────────────────────────
+          Array.from({ length: 6 }).map((_, i) => (
+            <Card key={`skeleton-${i}`} withBorder radius="xl" p={0} className="overflow-hidden">
+              {/* Thumbnail */}
+              <Skeleton height={180} radius="md" />
+              {/* Card body */}
+              <Stack gap="xs" p="md">
+                {/* Badge */}
+                <Skeleton height={20} width="40%" radius="sm" mt="sm" />
+                {/* Name */}
+                <Skeleton height={24} width="80%" radius="sm" mt="xs" />
+                {/* Code */}
+                <Skeleton height={14} width="50%" radius="sm" />
+                {/* Action buttons */}
+                <Group gap="xs" mt="md">
+                  <Skeleton height={36} radius="sm" style={{ flex: 1 }} />
+                  <Skeleton height={36} width={36} radius="sm" />
+                </Group>
+              </Stack>
+            </Card>
+          ))
+        ) : templatesList.length > 0 ? (
           templatesList.map((tpl) => (
             <div 
               key={tpl.id} 
@@ -340,7 +366,7 @@ export default function TemplateCatalogManage() {
             Belum ada template terdaftar di katalog. Silakan klik "Seed Template Default" untuk mengisi contoh data.
           </div>
         )}
-      </div>
+      </SimpleGrid>
 
       {/* CRUD Form Modal Input (Supports Create & Edit) */}
       <Modal 
