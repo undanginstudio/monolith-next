@@ -15,9 +15,9 @@
  * Only call from Server Components, Layouts, or Server Actions.
  */
 import { redirect } from "next/navigation";
-import { getSession } from "@/lib/session";
+import { getSession } from "@/features/system/components/lib/session";
 import { hasPermission, type Permission } from "@/features/auth/rbac";
-import type { SessionPayload } from "@/lib/session";
+import type { SessionPayload } from "@/features/system/components/lib/session";
 
 // ---------------------------------------------------------------------------
 // requireAuth
@@ -40,7 +40,7 @@ export async function requireAuth(): Promise<SessionPayload> {
 // Returns the session on success.
 // ---------------------------------------------------------------------------
 export async function requirePermission(
-  permission: Permission
+  permission: Permission,
 ): Promise<SessionPayload> {
   const session = await requireAuth();
 

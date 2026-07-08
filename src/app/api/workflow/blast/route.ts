@@ -25,6 +25,23 @@ interface BlastPayload {
   guestIds: string[];
 }
 
+function sanitizePhoneNumber(phone: string, withPlus = false): string {
+  // Remove all non-digit characters
+  let cleaned = phone.replace(/\D/g, "");
+  
+  // If it starts with '0', replace with '62' (Indonesian prefix)
+  if (cleaned.startsWith("0")) {
+    cleaned = "62" + cleaned.slice(1);
+  }
+  
+  // If it starts with '8' (e.g. 812xxxx), prepend '62'
+  if (cleaned.startsWith("8")) {
+    cleaned = "62" + cleaned;
+  }
+  
+  return withPlus ? "+" + cleaned : cleaned;
+}
+
 export const { POST } = serve<BlastPayload>(async (context) => {
   const { invitationId, guestIds } = context.requestPayload;
 
@@ -110,16 +127,33 @@ export const { POST } = serve<BlastPayload>(async (context) => {
           // Simulate latency
           await new Promise((resolve) => setTimeout(resolve, 300));
         } else {
+          const isWavio = gatewayUrl.includes("wavio.web.id");
+          
+          let headers: Record<string, string> = {
+            "Content-Type": "application/json",
+          };
+          
+          if (isWavio) {
+            headers["X-API-Key"] = gatewayKey || "";
+          } else {
+            headers["Authorization"] = `Bearer ${gatewayKey}`;
+          }
+
+          const requestPayload = isWavio
+            ? {
+                numberId: process.env.WHATSAPP_GATEWAY_NUMBER_ID || "",
+                to: sanitizePhoneNumber(guest.guestWhatsapp, true),
+                text: message,
+              }
+            : {
+                phone: sanitizePhoneNumber(guest.guestWhatsapp),
+                message: message,
+              };
+
           const response = await fetch(gatewayUrl, {
             method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${gatewayKey}`,
-            },
-            body: JSON.stringify({
-              phone: guest.guestWhatsapp,
-              message: message,
-            }),
+            headers: headers,
+            body: JSON.stringify(requestPayload),
           });
 
           if (!response.ok) {

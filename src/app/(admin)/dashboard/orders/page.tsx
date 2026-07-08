@@ -2,7 +2,7 @@ import React from "react";
 import { db } from "@/server/db";
 import { orders } from "@/server/schema/orders";
 import { desc } from "drizzle-orm";
-import { getSession } from "@/lib/session";
+import { getSession } from "@/features/system/components/lib/session";
 import { OrderListClient } from "@/features/orders/components/OrderListClient";
 import { redirect } from "next/navigation";
 
@@ -12,7 +12,7 @@ export const metadata = {
 
 export default async function OrdersPage() {
   const session = await getSession();
-  
+
   if (!session) {
     redirect("/login");
   }
@@ -26,10 +26,7 @@ export default async function OrdersPage() {
 
   return (
     <div className="w-full mx-auto">
-      <OrderListClient 
-        orders={allOrders} 
-        userRole={session.role} 
-      />
+      <OrderListClient orders={allOrders} userRole={session.role} />
     </div>
   );
 }

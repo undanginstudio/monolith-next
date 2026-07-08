@@ -8,8 +8,14 @@
 "use server";
 
 import { z } from "zod";
-import { findActiveUserByEmail, verifyPassword } from "../services/auth.service";
-import { createSessionToken, setSessionCookie } from "@/lib/session";
+import {
+  findActiveUserByEmail,
+  verifyPassword,
+} from "../services/auth.service";
+import {
+  createSessionToken,
+  setSessionCookie,
+} from "@/features/system/components/lib/session";
 import type { AuthActionResult, AuthUser } from "../types";
 
 // ---------------------------------------------------------------------------
@@ -35,7 +41,7 @@ export type LoginActionInput = z.infer<typeof LoginSchema>;
  * sets the secure HttpOnly cookie session on success.
  */
 export async function loginAdminAction(
-  rawInput: LoginActionInput
+  rawInput: LoginActionInput,
 ): Promise<AuthActionResult<AuthUser>> {
   // ── 1. Input Validation ──────────────────────────────────────────────────
   const parsed = LoginSchema.safeParse(rawInput);
@@ -44,7 +50,7 @@ export async function loginAdminAction(
       Object.entries(parsed.error.flatten().fieldErrors).map(([k, v]) => [
         k,
         v?.[0] ?? "Input tidak valid",
-      ])
+      ]),
     );
     return {
       success: false,

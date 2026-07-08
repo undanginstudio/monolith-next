@@ -513,28 +513,8 @@ export async function seedSimulationGuestsAction() {
     const dummyGuests = [
       {
         guestName: "Umar (Client Test)",
-        guestWhatsapp: "6281234567890",
+        guestWhatsapp: "6285150683606",
         guestSlug: "umar-test",
-      },
-      {
-        guestName: "Cindy (Client Test)",
-        guestWhatsapp: "6289876543210",
-        guestSlug: "cindy-test",
-      },
-      {
-        guestName: "Budi Santoso",
-        guestWhatsapp: "6285555555555",
-        guestSlug: "budi-s",
-      },
-      {
-        guestName: "Siti Rahma",
-        guestWhatsapp: "6289999999999",
-        guestSlug: "siti-r",
-      },
-      {
-        guestName: "Joko Widodo",
-        guestWhatsapp: "6281111111111",
-        guestSlug: "joko-w",
       },
     ];
 

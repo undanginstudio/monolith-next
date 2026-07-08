@@ -12,8 +12,8 @@
  *  - `assertPermission()`→ async guard for Server Actions (throws on failure)
  */
 import type { UserRole } from "@/server/schema/auth";
-import { getSession } from "@/lib/session";
-import { ForbiddenError, UnauthorizedError } from "@/lib/errors";
+import { getSession } from "@/features/system/components/lib/session";
+import { ForbiddenError, UnauthorizedError } from "@/features/system/components/lib/errors";
 
 // ---------------------------------------------------------------------------
 // 1. Permission Definitions

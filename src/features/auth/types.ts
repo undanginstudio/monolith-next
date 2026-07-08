@@ -2,7 +2,7 @@
  * Auth Feature — Domain Types (V1.1)
  */
 import type { UserRole } from "@/server/schema/auth";
-import type { SessionPayload } from "@/lib/session";
+import type { SessionPayload } from "@/features/system/components/lib/session";
 
 // Re-export for convenience
 export type { UserRole, SessionPayload };
@@ -23,4 +23,8 @@ export interface AuthUser {
 /** Discriminated union for all auth Server Action results */
 export type AuthActionResult<T = void> =
   | { success: true; data: T }
-  | { success: false; error: string; fieldErrors?: Partial<Record<keyof LoginInput, string>> };
+  | {
+      success: false;
+      error: string;
+      fieldErrors?: Partial<Record<keyof LoginInput, string>>;
+    };

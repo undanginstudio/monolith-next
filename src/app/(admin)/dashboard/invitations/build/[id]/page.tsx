@@ -1,6 +1,6 @@
 import React from "react";
 import { notFound, redirect } from "next/navigation";
-import { getSession } from "@/lib/session";
+import { getSession } from "@/features/system/components/lib/session";
 import { getInvitationDetailsAction } from "@/features/invitations/actions/wizard.actions";
 import { WizardBuilder } from "@/features/invitations/components/WizardBuilder";
 import { Text, Group, Badge } from "@mantine/core";

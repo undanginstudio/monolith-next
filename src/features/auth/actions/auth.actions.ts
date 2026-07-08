@@ -9,13 +9,16 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { findActiveUserByEmail, verifyPassword } from "../services/auth.service";
+import {
+  findActiveUserByEmail,
+  verifyPassword,
+} from "../services/auth.service";
 import {
   createSessionToken,
   setSessionCookie,
   clearSessionCookie,
   getSession,
-} from "@/lib/session";
+} from "@/features/system/components/lib/session";
 import type { AuthActionResult, LoginInput, AuthUser } from "../types";
 
 // ---------------------------------------------------------------------------
@@ -27,7 +30,7 @@ import type { AuthActionResult, LoginInput, AuthUser } from "../types";
  * On failure: returns a typed error result (no throw — safe for React forms).
  */
 export async function login(
-  input: LoginInput
+  input: LoginInput,
 ): Promise<AuthActionResult<AuthUser>> {
   // --- 1. Basic input validation ---
   const email = input.email?.trim().toLowerCase();

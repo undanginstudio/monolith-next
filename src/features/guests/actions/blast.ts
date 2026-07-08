@@ -10,19 +10,22 @@ import { db } from "@/server/db";
 import { invitations } from "@/server/schema/invitations";
 import { eq } from "drizzle-orm";
 import { assertPermission, PERMISSIONS } from "@/features/auth/rbac";
-import { workflowClient } from "@/lib/upstash";
+import { workflowClient } from "@/features/system/components/lib/upstash";
 import type { GuestActionResult } from "../types";
 
 export async function triggerInvitationBlastAction(
   invitationId: string,
-  guestIds: string[]
+  guestIds: string[],
 ): Promise<GuestActionResult<{ workflowRunId: string }>> {
   // ── 1. RBAC Guard ────────────────────────────────────────────────────────
   await assertPermission(PERMISSIONS.DISTRIBUTE_BLAST);
 
   // ── 2. Input Validation ──────────────────────────────────────────────────
   if (!invitationId || !guestIds || guestIds.length === 0) {
-    return { success: false, error: "Invitation ID dan daftar penerima wajib diisi." };
+    return {
+      success: false,
+      error: "Invitation ID dan daftar penerima wajib diisi.",
+    };
   }
 
   // ── 3. BR-014 check: check if published ──────────────────────────────────
@@ -39,7 +42,8 @@ export async function triggerInvitationBlastAction(
   if (!invitation.isPublished) {
     return {
       success: false,
-      error: "WhatsApp Blast hanya dapat dikirimkan untuk undangan yang sudah dipublikasikan (Published).",
+      error:
+        "WhatsApp Blast hanya dapat dikirimkan untuk undangan yang sudah dipublikasikan (Published).",
     };
   }
 
@@ -49,7 +53,7 @@ export async function triggerInvitationBlastAction(
       process.env.APP_URL ||
       process.env.NEXT_PUBLIC_APP_URL ||
       "https://undangin.studio";
-    
+
     // Construct full URL of our workflow endpoint
     const url = `${appUrl}/api/workflow/blast`;
 
@@ -66,7 +70,8 @@ export async function triggerInvitationBlastAction(
     console.error("[triggerInvitationBlastAction] Trigger Error:", error);
     return {
       success: false,
-      error: "Gagal menjadwalkan pengiriman WhatsApp blast. Silakan coba beberapa saat lagi.",
+      error:
+        "Gagal menjadwalkan pengiriman WhatsApp blast. Silakan coba beberapa saat lagi.",
     };
   }
 }

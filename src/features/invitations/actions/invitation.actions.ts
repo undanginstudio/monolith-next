@@ -15,11 +15,8 @@
 import { db } from "@/server/db";
 import { invitations } from "@/server/schema/invitations";
 import { eq } from "drizzle-orm";
-import {
-  assertPermission,
-  PERMISSIONS,
-} from "@/features/auth/rbac";
-import { NotFoundError } from "@/lib/errors";
+import { assertPermission, PERMISSIONS } from "@/features/auth/rbac";
+import { NotFoundError } from "@/features/system/components/lib/errors";
 import type { InvitationActionResult } from "../types";
 
 // ---------------------------------------------------------------------------
@@ -30,13 +27,17 @@ import type { InvitationActionResult } from "../types";
 // before any DB query executes.
 // ---------------------------------------------------------------------------
 export async function publishInvitationAction(
-  invitationId: string
+  invitationId: string,
 ): Promise<InvitationActionResult<{ slug: string }>> {
   // ✅ GUARD — must be the very first statement
   await assertPermission(PERMISSIONS.PRODUCE_INVITATIONS);
 
   const [invitation] = await db
-    .select({ id: invitations.id, slug: invitations.slug, isPublished: invitations.isPublished })
+    .select({
+      id: invitations.id,
+      slug: invitations.slug,
+      isPublished: invitations.isPublished,
+    })
     .from(invitations)
     .where(eq(invitations.id, invitationId))
     .limit(1);
@@ -61,7 +62,7 @@ export async function publishInvitationAction(
 // unpublishInvitationAction — same permission requirement
 // ---------------------------------------------------------------------------
 export async function unpublishInvitationAction(
-  invitationId: string
+  invitationId: string,
 ): Promise<InvitationActionResult<void>> {
   await assertPermission(PERMISSIONS.PRODUCE_INVITATIONS);
 
@@ -77,7 +78,7 @@ export async function unpublishInvitationAction(
 // deleteInvitationAction — 'superadmin' only (cascade deletes all child rows)
 // ---------------------------------------------------------------------------
 export async function deleteInvitationAction(
-  invitationId: string
+  invitationId: string,
 ): Promise<InvitationActionResult<void>> {
   await assertPermission(PERMISSIONS.MANAGE_USERS); // superadmin only
 

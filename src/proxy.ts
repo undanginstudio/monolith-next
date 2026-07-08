@@ -16,7 +16,7 @@
  * authentication and authorization inside each Server Function."
  */
 import { NextRequest, NextResponse } from "next/server";
-import { verifySessionToken, SESSION_COOKIE_NAME } from "@/lib/session";
+import { verifySessionToken, SESSION_COOKIE_NAME } from "@/features/system/components/lib/session";
 import { hasPermission, PERMISSIONS } from "@/features/auth/rbac";
 import type { Permission } from "@/features/auth/rbac";
 import type { UserRole } from "@/server/schema/auth";

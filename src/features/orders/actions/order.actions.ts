@@ -16,8 +16,11 @@ import { db } from "@/server/db";
 import { orders, payments } from "@/server/schema/orders";
 import { eq } from "drizzle-orm";
 import { assertPermission, PERMISSIONS } from "@/features/auth/rbac";
-import { getSession } from "@/lib/session";
-import { ConflictError, NotFoundError } from "@/lib/errors";
+import { getSession } from "@/features/system/components/lib/session";
+import {
+  ConflictError,
+  NotFoundError,
+} from "@/features/system/components/lib/errors";
 import {
   CreateOrderSchema,
   UpdateOrderStatusSchema,
@@ -48,7 +51,7 @@ import type { Order, Payment } from "@/server/schema/orders";
  * Permission: manage:orders (superadmin, admin, finance)
  */
 export async function createOrderAction(
-  rawInput: CreateOrderInput
+  rawInput: CreateOrderInput,
 ): Promise<OrderActionResult<{ orderId: string; orderNumber: string }>> {
   // ── 1. RBAC ──────────────────────────────────────────────────────────────
   await assertPermission(PERMISSIONS.MANAGE_ORDERS);
@@ -66,7 +69,7 @@ export async function createOrderAction(
       Object.entries(parsed.error.flatten().fieldErrors).map(([k, v]) => [
         k,
         v?.[0] ?? "Input tidak valid",
-      ])
+      ]),
     );
     return {
       success: false,
@@ -101,7 +104,8 @@ export async function createOrderAction(
         .returning({ id: orders.id, orderNumber: orders.orderNumber });
 
       // `newOrder` is guaranteed defined by RETURNING — but assert for TS
-      if (!newOrder) throw new Error("Insert berhasil namun tidak mengembalikan data.");
+      if (!newOrder)
+        throw new Error("Insert berhasil namun tidak mengembalikan data.");
 
       return { orderId: newOrder.id, orderNumber: newOrder.orderNumber };
     });
@@ -118,7 +122,10 @@ export async function createOrderAction(
     }
 
     console.error("[createOrderAction]", error);
-    return { success: false, error: "Gagal membuat pesanan. Silakan coba lagi." };
+    return {
+      success: false,
+      error: "Gagal membuat pesanan. Silakan coba lagi.",
+    };
   }
 }
 
@@ -135,7 +142,7 @@ export async function createOrderAction(
  * Permission: manage:orders (superadmin, admin, finance)
  */
 export async function updateOrderStatusAction(
-  rawInput: UpdateOrderStatusInput
+  rawInput: UpdateOrderStatusInput,
 ): Promise<OrderActionResult<Pick<Order, "id" | "orderStatus" | "updatedAt">>> {
   // ── 1. RBAC ──────────────────────────────────────────────────────────────
   await assertPermission(PERMISSIONS.MANAGE_ORDERS);
@@ -145,7 +152,8 @@ export async function updateOrderStatusAction(
   if (!parsed.success) {
     return {
       success: false,
-      error: parsed.error.flatten().fieldErrors.status?.[0] ?? "Input tidak valid.",
+      error:
+        parsed.error.flatten().fieldErrors.status?.[0] ?? "Input tidak valid.",
     };
   }
 
@@ -168,7 +176,7 @@ export async function updateOrderStatusAction(
       if (!allowedNextStatuses.includes(newStatus)) {
         throw new Error(
           `Transisi status tidak diizinkan: '${current.orderStatus}' → '${newStatus}'. ` +
-            `Status yang diizinkan: [${allowedNextStatuses.join(", ") || "tidak ada"}]`
+            `Status yang diizinkan: [${allowedNextStatuses.join(", ") || "tidak ada"}]`,
         );
       }
 
@@ -182,7 +190,8 @@ export async function updateOrderStatusAction(
           updatedAt: orders.updatedAt,
         });
 
-      if (!updated) throw new Error("Update berhasil namun tidak mengembalikan data.");
+      if (!updated)
+        throw new Error("Update berhasil namun tidak mengembalikan data.");
       return updated;
     });
 
@@ -215,7 +224,7 @@ export async function updateOrderStatusAction(
  * Permission: verify:payments (superadmin, admin, finance)
  */
 export async function verifyPaymentAction(
-  rawInput: VerifyPaymentInput
+  rawInput: VerifyPaymentInput,
 ): Promise<
   OrderActionResult<{ paymentId: string; orderStatus: Order["orderStatus"] }>
 > {
@@ -235,7 +244,7 @@ export async function verifyPaymentAction(
       Object.entries(parsed.error.flatten().fieldErrors).map(([k, v]) => [
         k,
         v?.[0] ?? "Input tidak valid",
-      ])
+      ]),
     );
     return {
       success: false,
@@ -244,13 +253,8 @@ export async function verifyPaymentAction(
     };
   }
 
-  const {
-    orderId,
-    bankDestination,
-    senderName,
-    amountPaid,
-    receiptImageUrl,
-  } = parsed.data;
+  const { orderId, bankDestination, senderName, amountPaid, receiptImageUrl } =
+    parsed.data;
 
   // ── 4. DB Transaction ────────────────────────────────────────────────────
   try {
@@ -267,7 +271,7 @@ export async function verifyPaymentAction(
       if (order.orderStatus !== "pending_payment") {
         throw new ConflictError(
           `Pesanan tidak dapat diverifikasi. Status saat ini adalah '${order.orderStatus}'. ` +
-            `Hanya pesanan dengan status 'pending_payment' yang dapat diverifikasi.`
+            `Hanya pesanan dengan status 'pending_payment' yang dapat diverifikasi.`,
         );
       }
 
@@ -280,7 +284,7 @@ export async function verifyPaymentAction(
 
       if (existingPayment) {
         throw new ConflictError(
-          "Pembayaran untuk pesanan ini sudah pernah diverifikasi sebelumnya."
+          "Pembayaran untuk pesanan ini sudah pernah diverifikasi sebelumnya.",
         );
       }
 
@@ -331,7 +335,7 @@ export async function verifyPaymentAction(
 }
 
 export async function updateOrderAction(
-  rawInput: UpdateOrderInput
+  rawInput: UpdateOrderInput,
 ): Promise<OrderActionResult<Order>> {
   await assertPermission(PERMISSIONS.MANAGE_ORDERS);
 
@@ -341,7 +345,7 @@ export async function updateOrderAction(
       Object.entries(parsed.error.flatten().fieldErrors).map(([k, v]) => [
         k,
         v?.[0] ?? "Input tidak valid",
-      ])
+      ]),
     );
     return {
       success: false,
@@ -350,7 +354,15 @@ export async function updateOrderAction(
     };
   }
 
-  const { id, clientName, clientWhatsapp, templateId, orderType, totalPrice, orderStatus } = parsed.data;
+  const {
+    id,
+    clientName,
+    clientWhatsapp,
+    templateId,
+    orderType,
+    totalPrice,
+    orderStatus,
+  } = parsed.data;
 
   try {
     const [updated] = await db

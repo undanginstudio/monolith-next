@@ -1,11 +1,14 @@
 import React from "react";
-import { getSession } from "@/lib/session";
+import { getSession } from "@/features/system/components/lib/session";
 import { redirect } from "next/navigation";
 import { db } from "@/server/db";
 import { invitations } from "@/server/schema/invitations";
 import { orders } from "@/server/schema/orders";
 import { eq, desc } from "drizzle-orm";
-import { InvitationListClient, type InvitationListItem } from "@/features/invitations/components/InvitationListClient";
+import {
+  InvitationListClient,
+  type InvitationListItem,
+} from "@/features/invitations/components/InvitationListClient";
 import { Text, Title, Group } from "@mantine/core";
 import { Wand2 } from "lucide-react";
 

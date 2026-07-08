@@ -21,7 +21,10 @@ import {
 } from "@/server/schema/invitations";
 import { eq } from "drizzle-orm";
 import { assertPermission, PERMISSIONS } from "@/features/auth/rbac";
-import { ConflictError, NotFoundError } from "@/lib/errors";
+import {
+  ConflictError,
+  NotFoundError,
+} from "@/features/system/components/lib/errors";
 import {
   InitializeInvitationSchema,
   SaveWizardSchema,
@@ -50,7 +53,7 @@ import type { InvitationActionResult } from "../types";
  * Permission: produce:invitations (superadmin, admin)
  */
 export async function initializeInvitationAction(
-  rawInput: InitializeInvitationInput
+  rawInput: InitializeInvitationInput,
 ): Promise<InvitationActionResult<{ invitationId: string; slug: string }>> {
   // ── 1. RBAC ──────────────────────────────────────────────────────────────
   await assertPermission(PERMISSIONS.PRODUCE_INVITATIONS);
@@ -62,7 +65,7 @@ export async function initializeInvitationAction(
       Object.entries(parsed.error.flatten().fieldErrors).map(([k, v]) => [
         k,
         v?.[0] ?? "Input tidak valid",
-      ])
+      ]),
     );
     return { success: false, error: "Input tidak valid.", fieldErrors };
   }
@@ -104,19 +107,27 @@ export async function initializeInvitationAction(
       })
       .returning({ id: invitations.id, slug: invitations.slug });
 
-    if (!newInv) throw new Error("Insert berhasil namun tidak mengembalikan data.");
+    if (!newInv)
+      throw new Error("Insert berhasil namun tidak mengembalikan data.");
 
-    return { success: true, data: { invitationId: newInv.id, slug: newInv.slug } };
+    return {
+      success: true,
+      data: { invitationId: newInv.id, slug: newInv.slug },
+    };
   } catch (error) {
     if (isUniqueViolation(error)) {
       return {
         success: false,
-        error: "Slug sudah digunakan oleh undangan lain. Gunakan slug yang berbeda.",
+        error:
+          "Slug sudah digunakan oleh undangan lain. Gunakan slug yang berbeda.",
         fieldErrors: { slug: "Slug sudah dipakai." },
       };
     }
     console.error("[initializeInvitationAction]", error);
-    return { success: false, error: "Gagal membuat undangan. Silakan coba lagi." };
+    return {
+      success: false,
+      error: "Gagal membuat undangan. Silakan coba lagi.",
+    };
   }
 }
 
@@ -136,7 +147,7 @@ export async function initializeInvitationAction(
  */
 export async function saveWizardDataAction(
   invitationId: string,
-  rawInput: SaveWizardInput
+  rawInput: SaveWizardInput,
 ): Promise<
   InvitationActionResult<{
     invitationId: string;
@@ -201,15 +212,15 @@ export async function saveWizardDataAction(
       await tx.insert(invitationEvents).values(
         events.map((e) => ({
           invitationId,
-          eventName:  e.eventName,
-          date:       e.date,       // stored as string 'YYYY-MM-DD' — pg date column
-          startTime:  e.startTime,  // stored as string 'HH:MM' — pg time column
-          endTime:    e.endTime   ?? null,
-          timezone:   e.timezone  ?? null,
-          placeName:  e.placeName,
-          address:    e.address,
-          mapsUrl:    e.mapsUrl === "" ? null : (e.mapsUrl ?? null),
-        }))
+          eventName: e.eventName,
+          date: e.date, // stored as string 'YYYY-MM-DD' — pg date column
+          startTime: e.startTime, // stored as string 'HH:MM' — pg time column
+          endTime: e.endTime ?? null,
+          timezone: e.timezone ?? null,
+          placeName: e.placeName,
+          address: e.address,
+          mapsUrl: e.mapsUrl === "" ? null : (e.mapsUrl ?? null),
+        })),
       );
 
       // 5c. Wipe old galleries, re-insert new batch (empty array = no insert)
@@ -221,10 +232,10 @@ export async function saveWizardDataAction(
         await tx.insert(invitationGalleries).values(
           galleries.map((g, index) => ({
             invitationId,
-            mediaType:  g.mediaType,
-            mediaUrl:   g.mediaUrl,
-            sortOrder:  g.sortOrder ?? index, // fallback to insertion order
-          }))
+            mediaType: g.mediaType,
+            mediaUrl: g.mediaUrl,
+            sortOrder: g.sortOrder ?? index, // fallback to insertion order
+          })),
         );
       }
 
@@ -255,7 +266,7 @@ export async function saveWizardDataAction(
 
       return {
         invitationId,
-        eventsCount:   events.length,
+        eventsCount: events.length,
         galleriesCount: galleries.length,
       };
     });
@@ -266,7 +277,10 @@ export async function saveWizardDataAction(
       return { success: false, error: error.message };
     }
     console.error("[saveWizardDataAction]", error);
-    return { success: false, error: "Gagal menyimpan data wizard. Silakan coba lagi." };
+    return {
+      success: false,
+      error: "Gagal menyimpan data wizard. Silakan coba lagi.",
+    };
   }
 }
 
@@ -284,7 +298,7 @@ export async function saveWizardDataAction(
  * Permission: produce:invitations (superadmin, admin)
  */
 export async function getInvitationDetailsAction(
-  invitationId: string
+  invitationId: string,
 ): Promise<InvitationActionResult<InvitationTree>> {
   // ── 1. RBAC ──────────────────────────────────────────────────────────────
   await assertPermission(PERMISSIONS.PRODUCE_INVITATIONS);
