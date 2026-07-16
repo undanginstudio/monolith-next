@@ -33,6 +33,32 @@ export interface InvitationTree {
   galleries: InvitationGallery[];
 }
 
+function createDefaultInvitationDetails(invitationId: string): InvitationDetail {
+  return {
+    id: "00000000-0000-0000-0000-000000000000",
+    invitationId,
+    groomName: null,
+    groomNickname: null,
+    groomFather: null,
+    groomMother: null,
+    groomInstagram: null,
+    brideName: null,
+    brideNickname: null,
+    brideFather: null,
+    brideMother: null,
+    brideInstagram: null,
+    hostName: null,
+    childName: null,
+    bankName: null,
+    bankAccountNumber: null,
+    bankAccountHolder: null,
+    paymentMethodsJson: null,
+    loveStoryJson: null,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  };
+}
+
 // ---------------------------------------------------------------------------
 // findOrderForInvitationInit
 //
@@ -122,7 +148,7 @@ export async function getInvitationTree(
 
   return {
     invitation: invRow,
-    details: detailsRows[0] ?? null,
+    details: detailsRows[0] ?? createDefaultInvitationDetails(invitationId),
     events: eventRows,
     galleries: galleryRows,
   };
@@ -166,7 +192,7 @@ export async function getInvitationTreeBySlug(
 
   return {
     invitation: invRow,
-    details: detailsRows[0] ?? null,
+    details: detailsRows[0] ?? createDefaultInvitationDetails(invRow.id),
     events: eventRows,
     galleries: galleryRows,
   };
